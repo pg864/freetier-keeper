@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreeTier Keeper — Never Lose a Free Tier Again</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111830; --card:#161f3d; --card2:#1b2650;
+  --text:#eef1ff; --muted:#9aa6d6; --accent:#6c7cff; --accent2:#38e1c6;
+  --warn:#ffb020; --danger:#ff5470; --ok:#2ee6a8; --border:#26315f;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 80% -10%,#24306e 0%,transparent 60%),
+             radial-gradient(900px 500px at -10% 10%,#123a3a 0%,transparent 55%),var(--bg);
+  color:var(--text);min-height:100vh;padding:28px 20px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between;margin-bottom:8px}
+.logo{display:flex;align-items:center;gap:14px}
+.logo-badge{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+h1{font-size:30px;letter-spacing:.3px}
+h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--muted);margin-top:2px;font-size:14px}
+.btn{border:none;cursor:pointer;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:600;
+  transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#8a5cff);color:#fff;box-shadow:var(--shadow)}
+.btn-primary:hover{box-shadow:0 12px 34px rgba(108,124,255,.45)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:22px 0}
+.stat{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.stat .num{font-size:28px;font-weight:800}
+.stat .lbl{color:var(--muted);font-size:13px;margin-top:2px}
+.stat.warn .num{color:var(--warn)} .stat.danger .num{color:var(--danger)} .stat.ok .num{color:var(--ok)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 18px}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px}
+.chip{border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:999px;
+  padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:all .12s}
+.chip:hover{color:var(--text)}
+.chip.active{background:linear-gradient(135deg,var(--accent),#8a5cff);color:#fff;border-color:transparent}
+select.sort{background:var(--card);color:var(--text);border:1px solid var(--border);
+  border-radius:12px;padding:10px 12px;font-size:14px;outline:none;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.card.urgent{border-color:rgba(255,84,112,.55)}
+.card.urgent::before{background:linear-gradient(90deg,var(--danger),var(--warn))}
+.card.soon{border-color:rgba(255,176,32,.5)}
+.card.soon::before{background:linear-gradient(90deg,var(--warn),#ffe08a)}
+.card-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none;
+  background:rgba(108,124,255,.16);border:1px solid var(--border)}
+.card h3{font-size:17px;line-height:1.25}
+.provider{color:var(--muted);font-size:13px;margin-top:2px}
+.cat{margin-left:auto;flex:none;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--accent2);background:rgba(56,225,198,.12);border:1px solid rgba(56,225,198,.35);
+  padding:4px 9px;border-radius:999px}
+.quota{font-size:15px;margin:8px 0 2px}
+.quota b{color:#fff}
+.notes{color:var(--muted);font-size:13px;line-height:1.5;min-height:20px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;
+  background:rgba(154,166,214,.12);color:var(--muted);border:1px solid var(--border)}
+.pill.reset{color:var(--accent2)}
+.pill.exp-ok{color:var(--ok)} .pill.exp-soon{color:var(--warn)} .pill.exp-urgent{color:var(--danger)}
+.pill.exp-none{color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:rgba(154,166,214,.18);margin-top:14px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s ease}
+.bar.low>i{background:linear-gradient(90deg,var(--danger),var(--warn))}
+.bar-lbl{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.card-actions{display:flex;gap:8px;margin-top:14px}
+.mini{flex:1;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);
+  border-radius:10px;padding:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .12s}
+.mini:hover{color:var(--text);border-color:var(--accent)}
+.mini.danger:hover{color:var(--danger);border-color:var(--danger)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 20px;
+  border:1px dashed var(--border);border-radius:var(--radius);font-size:15px}
+footer{margin-top:34px;color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(4,6,16,.72);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.overlay.open{display:flex}
+.modal{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--border);
+  border-radius:20px;box-shadow:var(--shadow);width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:24px}
+.modal h2{font-size:20px;margin-bottom:16px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg2);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;outline:none;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);
+  background:var(--card2);border:1px solid var(--accent);color:var(--text);border-radius:12px;
+  padding:12px 20px;font-size:14px;font-weight:600;box-shadow:var(--shadow);opacity:0;transition:all .3s;z-index:60}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+@media(max-width:560px){h1{font-size:24px}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-badge">🛡️</div>
+      <div>
+        <h1>FreeTier <span class="grad">Keeper</span></h1>
+        <div class="tagline">Track every free quota you own — before it expires, resets, or gets reclaimed.</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="resetDemoBtn">↺ Restore demo data</button>
+      <button class="btn btn-primary" id="addBtn">＋ Add free tier</button>
+    </div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <div class="toolbar">
+    <div class="search">🔍<input id="searchInput" type="text" placeholder="Search services, providers, notes…"></div>
+    <div id="catChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <select class="sort" id="sortSelect" title="Sort">
+      <option value="expiry">Sort: expiring soonest</option>
+      <option value="reset">Sort: resetting soonest</option>
+      <option value="name">Sort: name A–Z</option>
+      <option value="usage">Sort: most used</option>
+    </select>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    Built for Cosmo Hacks 2026 (College+ · Tech for Student &amp; Community Life).<br>
+    Your data never leaves this browser — everything is stored locally (localStorage).
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Add free tier</h2>
+    <form id="quotaForm">
+      <input type="hidden" id="f-id">
+      <div class="row2">
+        <div class="field"><label>Service name *</label><input id="f-name" required placeholder="e.g. Gemini API"></div>
+        <div class="field"><label>Provider</label><input id="f-provider" placeholder="e.g. Google AI Studio"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Category</label>
+          <select id="f-category">
+            <option>AI API</option><option>Cloud Server</option><option>Student Perk</option>
+            <option>Storage</option><option>Dev Tool</option><option>Other</option>
+          </select></div>
+        <div class="field"><label>Icon (emoji)</label><input id="f-icon" maxlength="4" placeholder="✨"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Quota amount *</label><input id="f-amount" required placeholder="e.g. 1,500 requests"></div>
+        <div class="field"><label>Quota period</label>
+          <select id="f-period">
+            <option value="day">per day</option><option value="week">per week</option>
+            <option value="month">per month</option><option value="once">one-time</option>
+            <option value="forever">always free</option>
+          </select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Usage so far (%)</label>
+          <input id="f-usage" type="number" min="0" max="100" step="1" value="0"></div>
+        <div class="field"><label>Reset cycle</label>
+          <select id="f-resetCycle">
+            <option value="daily">Daily</option><option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option><option value="none">No reset</option>
+          </select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Last reset / start date</label><input id="f-resetAnchor" type="date"></div>
+        <div class="field"><label>Expiry date (blank = never)</label><input id="f-expiry" type="date"></div>
+      </div>
+      <div class="field"><label>Notes</label>
+        <textarea id="f-notes" rows="2" placeholder="Limits, gotchas, keep-alive rules…"></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ FreeTier Keeper ============
+   Pure front-end app. Data model per quota:
+   {id,name,provider,category,icon,amount,period,usage,resetCycle,resetAnchor,expiry,notes}
+   resetAnchor: ISO date of a known reset/start; next reset is computed from it.
+   expiry: ISO date or null (never expires). */
+const LS_KEY = "freetier-keeper-v1";
+const DAY = 86400000;
+
+function isoDaysFromNow(n){ const d=new Date(); d.setDate(d.getDate()+n);
+  return d.toISOString().slice(0,10); }
+
+const DEMO = [
+ {name:"Gemini API (Flash-Lite)",provider:"Google AI Studio",category:"AI API",icon:"✨",
+  amount:"Free-tier requests",period:"day",usage:34,resetCycle:"daily",
+  resetAnchor:isoDaysFromNow(0),expiry:null,
+  notes:"No credit card needed. Rate limits apply; quota resets daily (Pacific time)."},
+ {name:"Z.AI GLM-4.5-Flash",provider:"Z.AI",category:"AI API",icon:"🧠",
+  amount:"Unlimited tokens (concurrency 2)",period:"forever",usage:12,resetCycle:"none",
+  resetAnchor:isoDaysFromNow(0),expiry:null,
+  notes:"Permanently free flash models. Use a Standard API key, not a Coding Plan key."},
+ {name:"NVIDIA NIM",provider:"NVIDIA Build",category:"AI API",icon:"🟢",
+  amount:"~40 requests / min",period:"forever",usage:8,resetCycle:"none",
+  resetAnchor:isoDaysFromNow(0),expiry:isoDaysFromNow(364),
+  notes:"Free prototyping tier, no daily cap. API key expires after 1 year — renew it!"},
+ {name:"Altare Always Free Server",provider:"Altare",category:"Cloud Server",icon:"🖥️",
+  amount:"5 GB RAM · 15 GB disk",period:"forever",usage:21,resetCycle:"daily",
+  resetAnchor:isoDaysFromNow(0),expiry:null,
+  notes:"Daily check-in earns bolts; ~509 bolts buys +1 GB RAM. Keep it active!"},
+ {name:"Cloudflare Workers",provider:"Cloudflare",category:"Cloud Server",icon:"☁️",
+  amount:"100,000 requests",period:"day",usage:3,resetCycle:"daily",
+  resetAnchor:isoDaysFromNow(0),expiry:null,
+  notes:"Free plan, no card on file. Cron triggers keep the account warm."},
+ {name:"GitHub Student Pack",provider:"GitHub Education",category:"Student Perk",icon:"🎓",
+  amount:"Pro + Copilot Student + Codespaces",period:"month",usage:45,resetCycle:"monthly",
+  resetAnchor:isoDaysFromNow(-9),expiry:isoDaysFromNow(720),
+  notes:"Codespaces: 180 core-hours/month. Benefits last while student status is verified."},
+ {name:"Serv00 Free Hosting",provider:"Serv00",category:"Cloud Server",icon:"🌐",
+  amount:"3 GB SSD · SSH + cron",period:"forever",usage:5,resetCycle:"none",
+  resetAnchor:isoDaysFromNow(0),expiry:isoDaysFromNow(83),
+  notes:"Deleted after 90 days without a panel/SSH login. Log in to keep it alive!"},
+ {name:"Tauric Data Credits",provider:"Tauric",category:"AI API",icon:"📈",
+  amount:"3,000 data + 7,000 AI credits",period:"day",usage:62,resetCycle:"daily",
+  resetAnchor:isoDaysFromNow(0),expiry:null,
+  notes:"Resets at midnight UTC. One deep analysis can burn ~160k tokens — pace it."},
+ {name:"OneDrive Free",provider:"Microsoft",category:"Storage",icon:"💾",
+  amount:"5 GB storage",period:"forever",usage:100,resetCycle:"none",
+  resetAnchor:isoDaysFromNow(0),expiry:null,
+  notes:"Completely full of phone photos. Clean up before mail stops arriving."},
+ {name:"AMD Developer Program",provider:"AMD × Fireworks",category:"Student Perk",icon:"🔥",
+  amount:"$50 Fireworks credit",period:"once",usage:0,resetCycle:"none",
+  resetAnchor:isoDaysFromNow(0),expiry:isoDaysFromNow(21),
+  notes:"Must redeem within 90 days of approval, then spend until exhausted."}
+];
+
+let quotas = load();
+let activeCat = "All";
+let query = "";
+let sortMode = "expiry";
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const arr = JSON.parse(raw); if(Array.isArray(arr) && arr.length) return arr; }
+  }catch(e){ /* corrupted storage -> fall back to demo */ }
+  return DEMO.map((d,i)=>({id:"demo-"+i, ...d}));
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(quotas)); }
+
+/* ---------- date math ---------- */
+function parseDate(s){ if(!s) return null; const d=new Date(s+"T00:00:00"); return isNaN(d)?null:d; }
+function daysUntil(dateStr){
+  const d = parseDate(dateStr); if(!d) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  return Math.round((d - today)/DAY);
+}
+function nextReset(q){
+  if(!q.resetCycle || q.resetCycle==="none") return null;
+  const anchor = parseDate(q.resetAnchor) || new Date();
+  const now = new Date(); now.setHours(0,0,0,0);
+  const d = new Date(anchor); d.setHours(0,0,0,0);
+  if(q.resetCycle==="daily"){
+    while(d <= now) d.setDate(d.getDate()+1);
+  }else if(q.resetCycle==="weekly"){
+    while(d <= now) d.setDate(d.getDate()+7);
+  }else if(q.resetCycle==="monthly"){
+    while(d <= now) d.setMonth(d.getMonth()+1);
+  }
+  return d;
+}
+function fmtCountdown(days){
+  if(days===null) return "never expires";
+  if(days<0) return "expired "+Math.abs(days)+"d ago";
+  if(days===0) return "expires today!";
+  if(days===1) return "expires tomorrow";
+  if(days<30) return "expires in "+days+" days";
+  if(days<365) return "expires in "+Math.round(days/30)+" mo ("+days+"d)";
+  return "expires in "+(days/365).toFixed(1)+" yrs";
+}
+function expiryClass(days){
+  if(days===null) return "exp-none";
+  if(days<=7) return "exp-urgent";
+  if(days<=30) return "exp-soon";
+  return "exp-ok";
+}
+function periodLabel(p){
+  return {day:"/ day",week:"/ week",month:"/ month",once:"(one-time)",forever:"(always free)"}[p]||"";
+}
+function esc(s){ return String(s??"").replace(/[&<>"']/g,
+  c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- rendering ---------- */
+const grid = document.getElementById("grid");
+const statsEl = document.getElementById("stats");
+const chipsEl = document.getElementById("catChips");
+
+function categories(){
+  return ["All", ...new Set(quotas.map(q=>q.category))];
+}
+function renderChips(){
+  chipsEl.innerHTML = categories().map(c=>
+    `<button class="chip ${c===activeCat?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  chipsEl.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;render();});
+}
+function renderStats(){
+  const expiring = quotas.filter(q=>{const d=daysUntil(q.expiry);return d!==null&&d<=30&&d>=0;}).length;
+  const expired  = quotas.filter(q=>{const d=daysUntil(q.expiry);return d!==null&&d<0;}).length;
+  const resettingToday = quotas.filter(q=>{const r=nextReset(q);
+    return r && Math.round((r-new Date().setHours(0,0,0,0))/DAY)<=1;}).length;
+  const full = quotas.filter(q=>q.usage>=90).length;
+  statsEl.innerHTML = `
+    <div class="stat ok"><div class="num">${quotas.length}</div><div class="lbl">free tiers tracked</div></div>
+    <div class="stat ${expiring?"warn":"ok"}"><div class="num">${expiring}</div><div class="lbl">expiring within 30 days</div></div>
+    <div class="stat ${expired?"danger":"ok"}"><div class="num">${expired}</div><div class="lbl">already expired</div></div>
+    <div class="stat"><div class="num">${resettingToday}</div><div class="lbl">resetting by tomorrow</div></div>
+    <div class="stat ${full?"danger":"ok"}"><div class="num">${full}</div><div class="lbl">≥90% used up</div></div>`;
+}
+function visibleQuotas(){
+  let list = quotas.filter(q=>{
+    if(activeCat!=="All" && q.category!==activeCat) return false;
+    if(query){
+      const hay = (q.name+" "+q.provider+" "+q.category+" "+q.notes).toLowerCase();
+      if(!hay.includes(query)) return false;
+    }
+    return true;
+  });
+  const by = {
+    expiry:(a,b)=>(daysUntil(a.expiry)??1e9)-(daysUntil(b.expiry)??1e9),
+    reset:(a,b)=>((nextReset(a)?.getTime())??1e15)-((nextReset(b)?.getTime())??1e15),
+    name:(a,b)=>a.name.localeCompare(b.name),
+    usage:(a,b)=>b.usage-a.usage
+  };
+  return list.sort(by[sortMode]||by.expiry);
+}
+function cardHTML(q){
+  const dExp = daysUntil(q.expiry);
+  const cls = dExp!==null && dExp<=7 ? "urgent" : (dExp!==null && dExp<=30 ? "soon" : "");
+  const reset = nextReset(q);
+  const resetTxt = reset
+    ? "↻ resets "+reset.toLocaleDateString(undefined,{month:"short",day:"numeric"})+
+      " ("+q.resetCycle+")"
+    : "↻ no reset";
+  const usage = Math.max(0,Math.min(100,Number(q.usage)||0));
+  return `<article class="card ${cls}">
+    <div class="card-head">
+      <div class="icon">${esc(q.icon||"🎁")}</div>
+      <div><h3>${esc(q.name)}</h3><div class="provider">${esc(q.provider||"")}</div></div>
+      <span class="cat">${esc(q.category)}</span>
+    </div>
+    <div class="quota"><b>${esc(q.amount)}</b> <span style="color:var(--muted)">${periodLabel(q.period)}</span></div>
+    <div class="notes">${esc(q.notes||"")}</div>
+    <div class="bar ${usage>=85?"low":""}"><i style="width:${usage}%"></i></div>
+    <div class="bar-lbl"><span>used</span><span>${usage}%</span></div>
+    <div class="meta">
+      <span class="pill ${expiryClass(dExp)}">⏳ ${fmtCountdown(dExp)}${q.expiry?" · "+esc(q.expiry):""}</span>
+      <span class="pill reset">${resetTxt}</span>
+    </div>
+    <div class="card-actions">
+      <button class="mini" data-act="use" data-id="${q.id}">+10% used</button>
+      <button class="mini" data-act="edit" data-id="${q.id}">✏️ Edit</button>
+      <button class="mini danger" data-act="del" data-id="${q.id}">🗑 Delete</button>
+    </div>
+  </article>`;
+}
+function render(){
+  renderChips(); renderStats();
+  const list = visibleQuotas();
+  grid.innerHTML = list.length ? list.map(cardHTML).join("")
+    : `<div class="empty">Nothing matches. Try another search — or add a new free tier! 🎁</div>`;
+  grid.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+    const q = quotas.find(x=>x.id===b.dataset.id); if(!q) return;
+    if(b.dataset.act==="use"){ q.usage=Math.min(100,(Number(q.usage)||0)+10); save(); render();
+      toast(q.name+": "+q.usage+"% used"); }
+    if(b.dataset.act==="edit") openModal(q);
+    if(b.dataset.act==="del"){
+      if(confirm("Delete “"+q.name+"”?")){ quotas=quotas.filter(x=>x.id!==q.id); save(); render();
+        toast("Deleted "+q.name); } }
+  });
+}
+
+/* ---------- modal / form ---------- */
+const overlay=document.getElementById("overlay");
+const form=document.getElementById("quotaForm");
+const $=id=>document.getElementById(id);
+function openModal(q){
+  $("modalTitle").textContent = q ? "Edit free tier" : "Add free tier";
+  $("f-id").value = q?.id || "";
+  $("f-name").value = q?.name || "";
+  $("f-provider").value = q?.provider || "";
+  $("f-category").value = q?.category || "AI API";
+  $("f-icon").value = q?.icon || "";
+  $("f-amount").value = q?.amount || "";
+  $("f-period").value = q?.period || "day";
+  $("f-usage").value = q?.usage ?? 0;
+  $("f-resetCycle").value = q?.resetCycle || "daily";
+  $("f-resetAnchor").value = q?.resetAnchor || isoDaysFromNow(0);
+  $("f-expiry").value = q?.expiry || "";
+  $("f-notes").value = q?.notes || "";
+  overlay.classList.add("open");
+  $("f-name").focus();
+}
+function closeModal(){ overlay.classList.remove("open"); }
+$("addBtn").onclick=()=>openModal(null);
+$("cancelBtn").onclick=closeModal;
+overlay.addEventListener("click",e=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const data={
+    name:$("f-name").value.trim(), provider:$("f-provider").value.trim(),
+    category:$("f-category").value, icon:$("f-icon").value.trim()||"🎁",
+    amount:$("f-amount").value.trim(), period:$("f-period").value,
+    usage:Math.max(0,Math.min(100,Number($("f-usage").value)||0)),
+    resetCycle:$("f-resetCycle").value,
+    resetAnchor:$("f-resetAnchor").value||isoDaysFromNow(0),
+    expiry:$("f-expiry").value||null, notes:$("f-notes").value.trim()
+  };
+  const id=$("f-id").value;
+  if(id){ Object.assign(quotas.find(q=>q.id===id), data); toast("Updated "+data.name); }
+  else{ quotas.unshift({id:"q-"+Date.now(), ...data}); toast("Added "+data.name+" 🎉"); }
+  save(); closeModal(); render();
+});
+
+/* ---------- toolbar ---------- */
+$("searchInput").addEventListener("input",e=>{ query=e.target.value.trim().toLowerCase(); render(); });
+$("sortSelect").addEventListener("change",e=>{ sortMode=e.target.value; render(); });
+$("resetDemoBtn").onclick=()=>{
+  if(confirm("Restore the demo data? Your current list will be replaced.")){
+    quotas = DEMO.map((d,i)=>({id:"demo-"+i, ...d})); save(); render(); toast("Demo data restored");
+  }
+};
+let toastTimer;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2400);
+}
+render();
+</script>
+</body>
+</html>
